@@ -1,0 +1,14 @@
+[
+  {
+    "documento": "123456789",
+    "nombre": "Ana García",
+    "passwordHash": "dd8878455ac87a3e66f8154d20d6497f:93f344208ccf162ad82650a732f3fbb5438f413baeb337fc08472e88acf3af24",
+    "numeroCuenta": "ACC-1001"
+  },
+  {
+    "documento": "987654321",
+    "nombre": "Luis Martínez",
+    "passwordHash": "f2d6f4f81c97fe689ede81d071308e25:215c1a1a6eab32f6e395d35e97f509cfdab0ecf459c5caed69697877cda783a8",
+    "numeroCuenta": "ACC-1002"
+  }
+]

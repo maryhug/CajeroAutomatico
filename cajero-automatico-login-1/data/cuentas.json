@@ -1,0 +1,14 @@
+[
+  {
+    "numeroCuenta": "ACC-1001",
+    "titular": "Ana García",
+    "documentoTitular": "123456789",
+    "saldo": 6000
+  },
+  {
+    "numeroCuenta": "ACC-1002",
+    "titular": "Luis Martínez",
+    "documentoTitular": "987654321",
+    "saldo": 3200
+  }
+]

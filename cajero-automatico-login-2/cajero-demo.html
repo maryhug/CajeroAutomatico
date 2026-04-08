@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cajero Automático — Login + POO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* DESIGN TOKENS */
+:root, [data-theme="light"] {
+  --color-bg:             #f7f6f2;
+  --color-surface:        #f9f8f5;
+  --color-surface-2:      #ffffff;
+  --color-surface-offset: #edeae5;
+  --color-border:         #d4d1ca;
+  --color-divider:        #dcd9d5;
+  --color-text:           #28251d;
+  --color-text-muted:     #7a7974;
+  --color-text-faint:     #bab9b4;
+  --color-primary:        #01696f;
+  --color-primary-hover:  #0c4e54;
+  --color-primary-hl:     #cedcd8;
+  --color-success:        #437a22;
+  --color-success-hl:     #d4dfcc;
+  --color-error:          #a12c7b;
+  --color-error-hl:       #e0ced7;
+  --color-warning:        #964219;
+  --color-warning-hl:     #ddcfc6;
+  --color-code-bg:        #1e1e2e;
+  --color-code-text:      #cdd6f4;
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 80/0.06);
+  --shadow-md: 0 4px 12px oklch(0.2 0.01 80/0.10);
+  --shadow-lg: 0 12px 32px oklch(0.2 0.01 80/0.14);
+  --radius-sm: 0.375rem; --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;  --radius-xl: 1rem;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition: 180ms cubic-bezier(0.16,1,0.3,1);
+}
+[data-theme="dark"] {
+  --color-bg:             #0f0e0d;
+  --color-surface:        #161514;
+  --color-surface-2:      #1d1c1a;
+  --color-surface-offset: #252422;
+  --color-border:         #333230;
+  --color-divider:        #2a2928;
+  --color-text:           #e8e6e3;
+  --color-text-muted:     #8a8985;
+  --color-text-faint:     #55534f;
+  --color-primary:        #4fb3aa;
+  --color-primary-hover:  #3a9a91;
+  --color-primary-hl:     #1a3533;
+  --color-success:        #6daa45;
+  --color-success-hl:     #1e3012;
+  --color-error:          #d163a7;
+  --color-error-hl:       #3d1a30;
+  --color-warning:        #e08040;
+  --color-warning-hl:     #3a1e0a;
+  --color-code-bg:        #1e1e2e;
+  --color-code-text:      #cdd6f4;
+  --shadow-sm: 0 1px 2px #00000030;
+  --shadow-md: 0 4px 12px #00000050;
+  --shadow-lg: 0 12px 32px #00000070;
+}
+/* RESET & BASE */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-font-smoothing:antialiased;}
+body{min-height:100dvh;font-family:var(--font-body);font-size:1rem;color:var(--color-text);background:var(--color-bg);transition:background var(--transition),color var(--transition);}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit;}
+input{font:inherit;color:inherit;}
+/* LAYOUT */
+.app{display:none;grid-template-rows:auto 1fr;min-height:100dvh;}
+.app.active{display:grid;}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--color-divider);background:var(--color-surface);position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);}
+.header-brand{display:flex;align-items:center;gap:.75rem;}
+.brand-logo{width:36px;height:36px;color:var(--color-primary);}
+.brand-name{font-size:1.05rem;font-weight:600;letter-spacing:-.01em;}
+.brand-name span{color:var(--color-primary);}
+.header-actions{display:flex;align-items:center;gap:.5rem;}
+/* TABS */
+.tab-bar{display:flex;gap:.25rem;background:var(--color-surface-offset);border-radius:var(--radius-lg);padding:.25rem;}
+.tab-btn{padding:.375rem .875rem;border-radius:var(--radius-md);font-size:.8125rem;font-weight:500;color:var(--color-text-muted);transition:all var(--transition);}
+.tab-btn.active{background:var(--color-surface-2);color:var(--color-text);box-shadow:var(--shadow-sm);}
+/* MAIN GRID */
+main{display:grid;grid-template-columns:300px 1fr;gap:0;overflow:hidden;}
+/* SIDEBAR */
+.sidebar{background:var(--color-surface);border-right:1px solid var(--color-divider);padding:1.25rem;display:flex;flex-direction:column;gap:1rem;overflow-y:auto;}
+.sidebar-title{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-faint);}
+.account-card{background:color-mix(in oklch, var(--color-primary) 6%, var(--color-surface-2));border:1px solid var(--color-primary);border-radius:var(--radius-lg);padding:1rem;position:relative;}
+.account-num{font-size:.75rem;font-family:var(--font-mono);color:var(--color-text-muted);margin-bottom:.25rem;}
+.account-name{font-weight:600;font-size:.9375rem;margin-bottom:.5rem;}
+.account-bal{font-size:1.25rem;font-weight:700;font-family:var(--font-mono);color:var(--color-primary);}
+/* ATM INFO */
+.atm-info{background:var(--color-surface-offset);border-radius:var(--radius-lg);padding:1rem;}
+.atm-info-row{display:flex;justify-content:space-between;align-items:center;padding:.375rem 0;font-size:.875rem;}
+.atm-info-label{color:var(--color-text-muted);}
+.atm-info-val{font-weight:600;font-family:var(--font-mono);color:var(--color-success);}
+/* CONTENT AREA */
+.content{display:flex;flex-direction:column;overflow:hidden;}
+.panel{display:none;flex:1;overflow:hidden;}
+.panel.visible{display:flex;flex-direction:column;}
+/* OPERATIONS PANEL */
+.ops-area{padding:1.5rem;flex:1;overflow-y:auto;display:grid;grid-template-rows:auto auto 1fr;gap:1.25rem;}
+.ops-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;}
+.op-card{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:1.25rem 1rem;text-align:center;cursor:pointer;transition:all var(--transition);display:flex;flex-direction:column;align-items:center;gap:.625rem;}
+.op-card:hover{border-color:var(--color-primary);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.op-card.active-op{border-color:var(--color-primary);background:color-mix(in oklch,var(--color-primary) 8%,var(--color-surface-2));}
+.op-icon{width:40px;height:40px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:1.25rem;}
+.op-icon.teal{background:var(--color-primary-hl);color:var(--color-primary);}
+.op-icon.green{background:var(--color-success-hl);color:var(--color-success);}
+.op-icon.orange{background:var(--color-warning-hl);color:var(--color-warning);}
+.op-label{font-size:.8125rem;font-weight:600;color:var(--color-text);}
+/* FORM AREA */
+.form-card{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:1.5rem;}
+.form-card-title{font-size:1.0625rem;font-weight:600;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;}
+.field{display:flex;flex-direction:column;gap:.375rem;margin-bottom:1rem;}
+.field label{font-size:.8125rem;font-weight:500;color:var(--color-text-muted);}
+.field input{padding:.625rem .875rem;border-radius:var(--radius-md);border:1px solid var(--color-border);background:var(--color-surface-offset);font-size:.9375rem;transition:all var(--transition);color:var(--color-text);}
+.field input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--color-primary) 20%,transparent);}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;background:var(--color-primary);color:#fff;border-radius:var(--radius-md);font-weight:600;font-size:.9375rem;transition:all var(--transition);width:100%;}
+.btn-primary:hover{background:var(--color-primary-hover);}
+.btn-secondary{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;background:transparent;color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-md);font-weight:600;font-size:.9375rem;transition:all var(--transition);width:100%;margin-top:0.5rem;}
+.btn-secondary:hover{background:var(--color-surface-offset);}
+/* RESULT TOAST */
+.result-box{padding:1rem 1.25rem;border-radius:var(--radius-lg);font-size:.9rem;display:none;animation:slideIn .25s cubic-bezier(.16,1,.3,1);}
+.result-box.show{display:flex;align-items:flex-start;gap:.75rem;}
+.result-box.ok{background:var(--color-success-hl);border:1px solid var(--color-success);color:var(--color-success);}
+.result-box.err{background:var(--color-error-hl);border:1px solid var(--color-error);color:var(--color-error);}
+.result-box .r-icon{font-size:1.1rem;flex-shrink:0;margin-top:.05rem;}
+.result-box .r-msg{flex:1;}
+.result-box .r-bal{font-family:var(--font-mono);font-weight:700;margin-top:.25rem;font-size:.8125rem;opacity:.85;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+/* LOG */
+.log-area{padding:1.25rem 1.5rem;background:var(--color-surface);border-top:1px solid var(--color-divider);max-height:220px;overflow-y:auto;}
+.log-title{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-faint);margin-bottom:.75rem;}
+.log-list{display:flex;flex-direction:column;gap:.375rem;}
+.log-entry{display:flex;align-items:center;gap:.75rem;font-size:.8125rem;padding:.375rem .625rem;border-radius:var(--radius-sm);}
+.log-entry.log-ok{background:var(--color-success-hl);color:var(--color-success);}
+.log-entry.log-err{background:var(--color-error-hl);color:var(--color-error);}
+.log-time{font-family:var(--font-mono);font-size:.6875rem;opacity:.7;flex-shrink:0;}
+.log-msg{flex:1;}
+/* CODE PANEL */
+.code-panel{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.code-tabs{display:flex;gap:0;border-bottom:1px solid var(--color-divider);background:var(--color-surface);overflow-x:auto;}
+.code-tab{padding:.625rem 1rem;font-size:.75rem;font-family:var(--font-mono);color:var(--color-text-muted);border-bottom:2px solid transparent;white-space:nowrap;transition:all var(--transition);}
+.code-tab.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.code-viewer{flex:1;overflow-y:auto;background:var(--color-code-bg);}
+pre{padding:1.5rem;font-family:var(--font-mono);font-size:.7875rem;line-height:1.75;color:var(--color-code-text);}
+.code-block{display:none;}
+.code-block.visible{display:block;}
+/* THEME TOGGLE */
+.theme-btn{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);border:1px solid var(--color-border);transition:all var(--transition);}
+.theme-btn:hover{color:var(--color-text);background:var(--color-surface-offset);}
+
+/* LOGIN OVERLAY */
+.login-overlay {
+  position: fixed; inset: 0; background: var(--color-bg); z-index: 1000;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+}
+.login-overlay.hidden { display: none; }
+.login-card {
+  background: var(--color-surface-2); padding: 2.5rem; border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border); box-shadow: var(--shadow-lg); width: 100%; max-width: 400px;
+}
+.login-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
+.login-header svg { width: 48px; height: 48px; color: var(--color-primary); margin-bottom: 1rem; }
+.login-header h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+.login-header p { color: var(--color-text-muted); font-size: 0.875rem; text-align: center; }
+.login-error {
+  background: var(--color-error-hl); color: var(--color-error); padding: 0.75rem;
+  border-radius: var(--radius-md); font-size: 0.875rem; margin-bottom: 1.5rem; display: none;
+}
+.test-users {
+  margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-divider);
+  font-size: 0.8125rem; color: var(--color-text-muted); font-family: var(--font-mono);
+}
+.test-users li { margin-bottom: 0.25rem; }
+</style>
+</head>
+<body>
+
+<!-- ── PANTALLA DE LOGIN ──────────────────────────────────────── -->
+<div id="login-view" class="login-overlay">
+  <button class="theme-btn" data-theme-toggle aria-label="Cambiar tema" style="position:absolute; top:1.5rem; right:1.5rem;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+  <div class="login-card">
+    <div class="login-header">
+      <svg viewBox="0 0 36 36" fill="none" aria-label="Logo cajero">
+        <rect x="3" y="8" width="30" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+        <path d="M3 14h30" stroke="currentColor" stroke-width="2"/>
+        <rect x="8" y="19" width="6" height="4" rx="1" fill="currentColor"/>
+        <rect x="16" y="19" width="12" height="4" rx="1" fill="currentColor" opacity=".4"/>
+      </svg>
+      <h1>Cajero Automático</h1>
+      <p>Ingresa tus credenciales para acceder</p>
+    </div>
+
+    <div id="login-error" class="login-error">Credenciales inválidas. Inténtalo de nuevo.</div>
+
+    <div class="field">
+      <label>Documento de identidad</label>
+      <input type="text" id="login-doc" placeholder="Ej: 123456789">
+    </div>
+    <div class="field" style="margin-bottom: 1.5rem;">
+      <label>Contraseña</label>
+      <input type="password" id="login-pwd" placeholder="••••••••" onkeydown="if(event.key==='Enter') intentarLogin()">
+    </div>
+
+    <button class="btn-primary" onclick="intentarLogin()">Iniciar sesión</button>
+
+    <div class="test-users">
+      <p style="margin-bottom: 0.5rem; color: var(--color-text);">Usuarios de prueba:</p>
+      <ul>
+        <li>Doc: 123456789 | Pass: ana123</li>
+        <li>Doc: 987654321 | Pass: luis123</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── PANTALLA PRINCIPAL (APP) ────────────────────────────────── -->
+<div id="app-view" class="app">
+  <header>
+    <div class="header-brand">
+      <svg class="brand-logo" viewBox="0 0 36 36" fill="none" aria-label="Logo cajero">
+        <rect x="3" y="8" width="30" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+        <path d="M3 14h30" stroke="currentColor" stroke-width="2"/>
+        <rect x="8" y="19" width="6" height="4" rx="1" fill="currentColor"/>
+        <rect x="16" y="19" width="12" height="4" rx="1" fill="currentColor" opacity=".4"/>
+      </svg>
+      <span class="brand-name">Cajero <span>Automático</span></span>
+    </div>
+    <div class="header-actions">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchPanel('atm')">🏧 Simulador</button>
+        <button class="tab-btn" onclick="switchPanel('code')">📄 Código TS</button>
+      </div>
+      <button class="theme-btn" data-theme-toggle aria-label="Cambiar tema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <p class="sidebar-title">Tu cuenta</p>
+      <div class="account-card" id="user-card">
+        <div class="account-num" id="user-acc-num">№ ---</div>
+        <div class="account-name" id="user-name">---</div>
+        <div class="account-bal" id="user-bal">$0.00</div>
+      </div>
+
+      <button class="btn-secondary" onclick="cerrarSesion()" style="margin-top: 1rem;">Cerrar sesión</button>
+
+      <p class="sidebar-title" style="margin-top: 1.5rem;">Estado del cajero</p>
+      <div class="atm-info">
+        <div class="atm-info-row">
+          <span class="atm-info-label">Efectivo disp.</span>
+          <span class="atm-info-val" id="atm-funds">$50,000.00</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <!-- PANEL: SIMULADOR -->
+      <div class="panel visible" id="panel-atm">
+        <div class="ops-area">
+          <div>
+            <p class="sidebar-title" style="margin-bottom:.75rem">Selecciona una operación</p>
+            <div class="ops-grid">
+              <div class="op-card active-op" id="op-saldo" onclick="selectOp('saldo')">
+                <div class="op-icon teal">💳</div><span class="op-label">Consultar Saldo</span>
+              </div>
+              <div class="op-card" id="op-deposito" onclick="selectOp('deposito')">
+                <div class="op-icon green">⬆️</div><span class="op-label">Depositar</span>
+              </div>
+              <div class="op-card" id="op-retiro" onclick="selectOp('retiro')">
+                <div class="op-icon orange">⬇️</div><span class="op-label">Retirar</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card" id="form-area"></div>
+
+          <div id="result-box" class="result-box">
+            <span class="r-icon" id="result-icon"></span>
+            <div><div class="r-msg" id="result-msg"></div><div class="r-bal" id="result-bal"></div></div>
+          </div>
+        </div>
+
+        <div class="log-area">
+          <p class="log-title">Registro de operaciones</p>
+          <div class="log-list" id="log-list">
+            <p class="log-empty">Sin operaciones aún.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: CÓDIGO TS -->
+      <div class="panel" id="panel-code">
+        <div class="code-panel">
+          <div class="code-tabs">
+            <button class="code-tab active" onclick="switchCode('models')">CuentaBancaria.ts</button>
+            <button class="code-tab" onclick="switchCode('auth')">AuthService.ts</button>
+            <button class="code-tab" onclick="switchCode('services')">CajeroService.ts</button>
+            <button class="code-tab" onclick="switchCode('index')">index.ts</button>
+          </div>
+          <div class="code-viewer">
+
+            <div class="code-block visible" id="code-models"><pre>export interface ICuentaBancaria {
+  readonly numeroCuenta: string;
+  readonly titular: string;
+  readonly documentoTitular: string;
+  consultarSaldo(): number;
+  depositar(monto: number): void;
+  retirar(monto: number): void;
+}
+
+export class CuentaBancaria implements ICuentaBancaria {
+  private saldo: number;
+
+  constructor(
+    public readonly numeroCuenta: string,
+    public readonly titular: string,
+    public readonly documentoTitular: string,
+    saldoInicial: number
+  ) {
+    if (saldoInicial &lt; 0) {
+      throw new Error("El saldo inicial no puede ser negativo.");
+    }
+    this.saldo = saldoInicial;
+  }
+
+  consultarSaldo(): number {
+    return this.saldo;
+  }
+
+  depositar(monto: number): void {
+    if (monto &lt;= 0) {
+      throw new Error("El monto a depositar debe ser mayor a cero.");
+    }
+    this.saldo += monto;
+  }
+
+  retirar(monto: number): void {
+    if (monto &lt;= 0) {
+      throw new Error("El monto a retirar debe ser mayor a cero.");
+    }
+    if (monto &gt; this.saldo) {
+      throw new Error(`Fondos insuficientes. Saldo disponible: $${this.saldo.toFixed(2)}`);
+    }
+    this.saldo -= monto;
+  }
+}
+</pre></div>
+            <div class="code-block" id="code-auth"><pre>import { Usuario } from "../models/Usuario";
+import { UsuarioRepository } from "../repositories/UsuarioRepository";
+import { verifyPassword } from "../utils/crypto";
+
+export class AuthService {
+  constructor(private readonly usuarioRepo: UsuarioRepository) {}
+
+  async login(documento: string, password: string): Promise&lt;Usuario&gt; {
+    const usuario = this.usuarioRepo.buscarPorDocumento(documento);
+
+    if (!usuario) {
+      throw new Error("Usuario no encontrado.");
+    }
+
+    const passwordOk = await verifyPassword(password, usuario.passwordHash);
+
+    if (!passwordOk) {
+      throw new Error("Contraseña incorrecta.");
+    }
+
+    return usuario;
+  }
+}
+</pre></div>
+            <div class="code-block" id="code-services"><pre>import { CuentaBancaria } from "../models/CuentaBancaria";
+import { CuentaRepository } from "../repositories/CuentaRepository";
+import { validarPositivo, verificarFondos } from "../utils/validaciones";
+
+export type ResultadoOperacion = {
+  exito: boolean;
+  mensaje: string;
+  saldoActual?: number;
+};
+
+export class CajeroService {
+  private fondosCajero: number;
+
+  constructor(
+    fondosIniciales: number,
+    private readonly cuentaRepo: CuentaRepository
+  ) {
+    if (fondosIniciales &lt; 0) {
+      throw new Error("Los fondos del cajero no pueden ser negativos.");
+    }
+    this.fondosCajero = fondosIniciales;
+  }
+
+  consultarSaldo(): number {
+    return this.fondosCajero;
+  }
+
+  obtenerCuentaDelUsuario(numeroCuenta: string): CuentaBancaria {
+    const cuenta = this.cuentaRepo.buscarPorNumero(numeroCuenta);
+
+    if (!cuenta) {
+      throw new Error("La cuenta asociada al usuario no existe.");
+    }
+
+    return cuenta;
+  }
+
+  consultarSaldoCuenta(numeroCuenta: string): ResultadoOperacion {
+    try {
+      const cuenta = this.obtenerCuentaDelUsuario(numeroCuenta);
+
+      return {
+        exito: true,
+        mensaje: `Saldo disponible de ${cuenta.titular}.`,
+        saldoActual: cuenta.consultarSaldo()
+      };
+    } catch (error) {
+      return {
+        exito: false,
+        mensaje: (error as Error).message
+      };
+    }
+  }
+
+  depositar(numeroCuenta: string, monto: number): ResultadoOperacion {
+    try {
+      validarPositivo(monto, "monto a depositar");
+
+      const cuenta = this.obtenerCuentaDelUsuario(numeroCuenta);
+      cuenta.depositar(monto);
+      this.cuentaRepo.actualizar(cuenta);
+
+      return {
+        exito: true,
+        mensaje: `Depósito exitoso de $${monto.toFixed(2)}.`,
+        saldoActual: cuenta.consultarSaldo()
+      };
+    } catch (error) {
+      return {
+        exito: false,
+        mensaje: (error as Error).message
+      };
+    }
+  }
+
+  retirar(numeroCuenta: string, monto: number): ResultadoOperacion {
+    try {
+      validarPositivo(monto, "monto a retirar");
+
+      const cuenta = this.obtenerCuentaDelUsuario(numeroCuenta);
+
+      if (!verificarFondos(this, monto)) {
+        return {
+          exito: false,
+          mensaje: `El cajero no tiene efectivo suficiente. Disponible: $${this.fondosCajero.toFixed(2)}`
+        };
+      }
+
+      cuenta.retirar(monto);
+      this.fondosCajero -= monto;
+      this.cuentaRepo.actualizar(cuenta);
+
+      return {
+        exito: true,
+        mensaje: `Retiro exitoso de $${monto.toFixed(2)}.`,
+        saldoActual: cuenta.consultarSaldo()
+      };
+    } catch (error) {
+      return {
+        exito: false,
+        mensaje: (error as Error).message
+      };
+    }
+  }
+}
+</pre></div>
+            <div class="code-block" id="code-index"><pre>import { AuthService } from "./services/AuthService";
+import { CajeroService } from "./services/CajeroService";
+import { CuentaRepository } from "./repositories/CuentaRepository";
+import { UsuarioRepository } from "./repositories/UsuarioRepository";
+import { preguntar } from "./utils/prompt";
+
+async function main(): Promise&lt;void&gt; {
+  const usuarioRepo = new UsuarioRepository();
+  const cuentaRepo = new CuentaRepository();
+
+  const authService = new AuthService(usuarioRepo);
+  const cajeroService = new CajeroService(50000, cuentaRepo);
+
+  console.log("══════════════════════════════════════");
+  console.log("  CAJERO AUTOMÁTICO — LOGIN SEGURO");
+  console.log("══════════════════════════════════════");
+  console.log("Usuarios de prueba:");
+  console.log("- Documento: 123456789 | Clave: ana123");
+  console.log("- Documento: 987654321 | Clave: luis123");
+
+  try {
+    const documento = await preguntar("\nDocumento: ");
+    const password = await preguntar("Contraseña: ");
+
+    const usuario = await authService.login(documento, password);
+
+    console.log(`\n✅ Bienvenido, ${usuario.nombre}`);
+    console.log(`Cuenta asociada: ${usuario.numeroCuenta}`);
+
+    let salir = false;
+
+    while (!salir) {
+      console.log("\nSeleccione una opción:");
+      console.log("1. Consultar saldo");
+      console.log("2. Depositar dinero");
+      console.log("3. Retirar dinero");
+      console.log("4. Salir");
+
+      const opcion = await preguntar("&gt; ");
+
+      switch (opcion) {
+        case "1": {
+          const resultado = cajeroService.consultarSaldoCuenta(usuario.numeroCuenta);
+          console.log(resultado.mensaje);
+          if (resultado.saldoActual !== undefined) {
+            console.log(`Saldo actual: $${resultado.saldoActual.toFixed(2)}`);
+          }
+          break;
+        }
+        case "2": {
+          const monto = Number(await preguntar("Monto a depositar: "));
+          const resultado = cajeroService.depositar(usuario.numeroCuenta, monto);
+          console.log(resultado.mensaje);
+          if (resultado.saldoActual !== undefined) {
+            console.log(`Saldo actual: $${resultado.saldoActual.toFixed(2)}`);
+          }
+          break;
+        }
+        case "3": {
+          const monto = Number(await preguntar("Monto a retirar: "));
+          const resultado = cajeroService.retirar(usuario.numeroCuenta, monto);
+          console.log(resultado.mensaje);
+          if (resultado.saldoActual !== undefined) {
+            console.log(`Saldo actual: $${resultado.saldoActual.toFixed(2)}`);
+          }
+          break;
+        }
+        case "4":
+          salir = true;
+          console.log("Sesión finalizada.");
+          break;
+        default:
+          console.log("Opción inválida.");
+      }
+    }
+  } catch (error) {
+    console.log(`❌ ${(error as Error).message}`);
+  }
+}
+
+void main();
+</pre></div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── BASE DE DATOS SIMULADA EN JS ──
+const DB_USUARIOS = [
+  { documento: "123456789", nombre: "Ana García", clave: "ana123", numeroCuenta: "ACC-1001" },
+  { documento: "987654321", nombre: "Luis Martínez", clave: "luis123", numeroCuenta: "ACC-1002" }
+];
+const DB_CUENTAS = [
+  { numeroCuenta: "ACC-1001", titular: "Ana García", saldo: 1500 },
+  { numeroCuenta: "ACC-1002", titular: "Luis Martínez", saldo: 3200 }
+];
+
+// ── LÓGICA DE SERVICIO SIMULADA ──
+let cajeroFondos = 50000;
+let usuarioLogueado = null;
+let cuentaLogueada = null;
+
+const fmt = n => n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function intentarLogin() {
+  const doc = document.getElementById('login-doc').value;
+  const pwd = document.getElementById('login-pwd').value;
+  const err = document.getElementById('login-error');
+
+  const user = DB_USUARIOS.find(u => u.documento === doc && u.clave === pwd);
+
+  if (!user) {
+    err.style.display = 'block';
+    return;
+  }
+
+  // Login exitoso
+  err.style.display = 'none';
+  usuarioLogueado = user;
+  cuentaLogueada = DB_CUENTAS.find(c => c.numeroCuenta === user.numeroCuenta);
+
+  document.getElementById('login-view').classList.add('hidden');
+  document.getElementById('app-view').classList.add('active');
+
+  document.getElementById('user-name').textContent = user.nombre;
+  document.getElementById('user-acc-num').textContent = "№ " + user.numeroCuenta;
+  document.getElementById('user-bal').textContent = "$" + fmt(cuentaLogueada.saldo);
+
+  document.getElementById('login-doc').value = '';
+  document.getElementById('login-pwd').value = '';
+  document.getElementById('log-list').innerHTML = '<p class="log-empty">Sin operaciones aún.</p>';
+  hideResult();
+  selectOp('saldo');
+}
+
+function cerrarSesion() {
+  usuarioLogueado = null;
+  cuentaLogueada = null;
+  document.getElementById('app-view').classList.remove('active');
+  document.getElementById('login-view').classList.remove('hidden');
+}
+
+// ── OPERACIONES DEL CAJERO ──
+let operacionActual = "saldo";
+
+function selectOp(op) {
+  operacionActual = op;
+  document.querySelectorAll('.op-card').forEach(c => c.classList.remove('active-op'));
+  document.getElementById('op-' + op).classList.add('active-op');
+  renderForm();
+  hideResult();
+}
+
+function renderForm() {
+  const area = document.getElementById('form-area');
+  if (operacionActual === 'saldo') {
+    area.innerHTML = `
+      <div class="form-card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Consultar saldo</div>
+      <button class="btn-primary" onclick="ejecutar()">💳 Ver saldo</button>`;
+  } else {
+    const isDeposito = operacionActual === 'deposito';
+    const title = isDeposito ? 'Depositar' : 'Retirar';
+    const label = isDeposito ? 'Monto a depositar' : 'Monto a retirar';
+    const btnText = isDeposito ? '⬆️ Depositar' : '⬇️ Retirar';
+    area.innerHTML = `
+      <div class="form-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        ${title}
+      </div>
+      <div class="field"><label>${label} (COP $)</label><input id="monto-input" type="number" min="1" step="any" placeholder="Ej: 500.00" onkeydown="if(event.key==='Enter') ejecutar()"></div>
+      <button class="btn-primary" onclick="ejecutar()">${btnText}</button>`;
+    setTimeout(() => document.getElementById('monto-input')?.focus(), 50);
+  }
+}
+
+function ejecutar() {
+  let r = { exito: false, mensaje: "" };
+
+  if (operacionActual === 'saldo') {
+    r = { exito: true, mensaje: "Saldo disponible de " + cuentaLogueada.titular, saldoActual: cuentaLogueada.saldo };
+  } else {
+    const monto = parseFloat(document.getElementById('monto-input')?.value || '0');
+    if (monto <= 0 || isNaN(monto)) {
+      r = { exito: false, mensaje: "❌ El monto debe ser mayor a cero." };
+    } else if (operacionActual === 'deposito') {
+      cuentaLogueada.saldo += monto;
+      r = { exito: true, mensaje: `✅ Depósito exitoso de $${fmt(monto)}.`, saldoActual: cuentaLogueada.saldo };
+    } else if (operacionActual === 'retiro') {
+      if (cajeroFondos < monto) {
+        r = { exito: false, mensaje: `❌ El cajero no tiene efectivo suficiente. Disponible: $${fmt(cajeroFondos)}` };
+      } else if (cuentaLogueada.saldo < monto) {
+        r = { exito: false, mensaje: `❌ Fondos insuficientes. Saldo disponible: $${fmt(cuentaLogueada.saldo)}` };
+      } else {
+        cuentaLogueada.saldo -= monto;
+        cajeroFondos -= monto;
+        r = { exito: true, mensaje: `✅ Retiro exitoso de $${fmt(monto)}.`, saldoActual: cuentaLogueada.saldo };
+      }
+    }
+  }
+
+  showResult(r);
+  if (r.exito) updateBalances();
+}
+
+function showResult(r) {
+  const box = document.getElementById('result-box');
+  box.className = 'result-box show ' + (r.exito ? 'ok' : 'err');
+  document.getElementById('result-icon').textContent = r.exito ? '✅' : '❌';
+  document.getElementById('result-msg').textContent  = r.mensaje;
+  document.getElementById('result-bal').textContent  = r.saldoActual !== undefined ? `Nuevo saldo: $${fmt(r.saldoActual)}` : '';
+  if(operacionActual !== 'saldo' || !r.exito) addLog(r);
+}
+
+function hideResult() { document.getElementById('result-box').classList.remove('show'); }
+
+function updateBalances() {
+  document.getElementById('user-bal').textContent = '$' + fmt(cuentaLogueada.saldo);
+  document.getElementById('atm-funds').textContent = '$' + fmt(cajeroFondos);
+}
+
+function addLog(r) {
+  const list = document.getElementById('log-list');
+  const emp = list.querySelector('.log-empty');
+  if (emp) emp.remove();
+  const time = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const entry = document.createElement('div');
+  entry.className = 'log-entry ' + (r.exito ? 'log-ok' : 'log-err');
+  entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg">${r.mensaje}</span>`;
+  list.prepend(entry);
+}
+
+// ── TABS ──
+function switchPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('visible'));
+  document.getElementById('panel-' + id).classList.add('visible');
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0 && id === 'atm') || (i === 1 && id === 'code')));
+}
+
+function switchCode(id) {
+  document.querySelectorAll('.code-block').forEach(b => b.classList.remove('visible'));
+  document.getElementById('code-' + id).classList.add('visible');
+  document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ── TEMA ──
+(function(){
+  const t = document.querySelectorAll('[data-theme-toggle]');
+  const r = document.documentElement;
+  let d = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  r.setAttribute('data-theme', d);
+  t.forEach(btn => btn.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+  }));
+})();
+</script>
+</body>
+</html>
